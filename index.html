@@ -732,7 +732,7 @@ async function partialSearch(t, plan, signal) {
   // A long discourse is cut into passages, and a saying can run over the end of one into the next.
   if (!exact.length) exact.push(...all.filter((v, i) => all[i + 1]?.id === v.id && ` ${norm(v.text)} ${norm(all[i + 1].text)} `.includes(want)));
   // Each close passage is listed on its own, so the reader can open it.
-  const close = [...new Map([...exact, ...near].map((v) => [v.id, v])).values()].slice(0, 4);
+  const close = [...exact, ...near].filter((v, i, list) => list.findIndex((x) => x.id === v.id) === i).slice(0, 4);
   return [{ type: "textsearch", partial: !exact.length, title: `Search of ${t.name} for “${clip(plan.phrase, 120)}”`, publisher: t.publisher, publisherKey: t.key, url: t.url, date: "",
     text: `The app searched ${all.length.toLocaleString("en")} ${t.scope} ${exact.length ? `Exact words found in: ${exact.slice(0, 4).map((v) => `${t.ref(v)} “${clip(v.text, 500)}”`).join("; ")}.` : "These exact words are in none of them. Other translations word the same passage differently, so compare the meaning."}` },
   ...close.map((v) => ({ type: "scripture", partial: !exact.length, tradition: t.tradition, title: t.title(v), publisher: t.publisher, publisherKey: t.key, url: t.link(v), date: "", text: `${exact.includes(v) ? "Passage with these words" : "One of the closest passages; it may be about something else"}: “${clip(v.text, 600)}”`, quote: v.text }))];
