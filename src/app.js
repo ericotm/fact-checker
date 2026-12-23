@@ -480,7 +480,7 @@ function findMeasure(measures, wanted) {
   const want = statWords(wanted);
   if (!want.length) return null;
   const fits = measures.map((m) => ({ m, names: statWords(m.name) })).filter(({ names }) => want.every((w) => names.includes(w)));
-  const extra = ({ m, names }) => names.length + (/female|\bmale|rural|urban|youth|LCU/.test(m.name) ? 5 : 0);
+  const extra = ({ m, names }) => names.length + (/female|\bmale|rural|urban|youth|LCU/.test(m.name) ? 5 : 0) - (COMMON_STATS.includes(m.id + " ") ? 50 : 0);
   return fits.sort((a, b) => extra(a) - extra(b))[0]?.m || null;
 }
 const figure = (n) => n.toLocaleString("en", { maximumFractionDigits: Math.abs(n) < 10 ? 2 : 1 });
