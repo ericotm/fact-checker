@@ -18,4 +18,6 @@ Edit the files in `src/`, then run `node build.mjs` to rebuild `index.html`.
 
 `buddhist-texts.json` holds the early Buddhist discourses that the app searches for sayings. It is made by `build-buddhist-texts.mjs` from [SuttaCentral's public files](https://github.com/suttacentral/bilara-data), translated by Bhikkhu Sujato, in the public domain (CC0).
 
+`bhagavad-gita.json` holds Annie Besant's 1922 translation of the Bhagavad Gita, in the public domain, taken from [Wikisource](https://en.wikisource.org/wiki/Bhagavad-Gita_(Besant_4th)).
+
 The fonts are Schibsted Grotesk and Libre Caslon Text, under the SIL Open Font License (see `licenses/`).
