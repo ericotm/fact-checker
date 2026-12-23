@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: https:; form-action 'none'; base-uri 'none'; connect-src https://generativelanguage.googleapis.com https://factchecktools.googleapis.com https://api.openalex.org https://www.ebi.ac.uk https://en.wikipedia.org https://bible.helloao.org https://cdn.jsdelivr.net https://raw.githubusercontent.com https://www.sefaria.org https://api.tavily.com">
+<title>Fact checker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a9dbe8'/%3E%3Cpath d='M7 17l6 6L25 9' fill='none' stroke='%2313283b' stroke-width='4'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<div class="band" id="band">
+  <header class="wrap top">
+    <a class="brand" id="home" href="#check">Fact checker</a>
+    <nav aria-label="Main">
+      <a href="#check" data-view="check">Check</a>
+      <a href="#history" data-view="history">History</a>
+      <a href="#rules" data-view="rules">Rules and sources</a>
+    </nav>
+    <button type="button" class="quiet" id="open-keys">Keys</button>
+  </header>
+  <p class="wrap nudge" id="nudge" hidden></p>
+  <div class="wrap compose" data-page="check">
+    <form id="form">
+      <h1 id="h-check"><label for="claim">What do you want to check?</label></h1>
+      <textarea id="claim" rows="2" maxlength="600" aria-describedby="claim-help claim-error" placeholder="Paste a headline, a statement or a teaching"></textarea>
+      <p id="claim-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="submit" class="primary" id="go">Check claim</button>
+        <button type="button" class="quiet" id="stop" hidden>Stop</button>
+        <p id="claim-help">One claim at a time works best.</p>
+      </div>
+    </form>
+  </div>
+  <div class="wrap compose" data-page="history" hidden>
+    <h1 id="h-history">History</h1>
+    <div id="find" role="search">
+      <label for="find-text">Search by words or verdict</label>
+      <input id="find-text" type="search" autocomplete="off">
+    </div>
+  </div>
+  <div class="wrap compose" data-page="saved" hidden>
+    <a class="back" id="saved-back" href="#history">Back to history</a>
+    <h1 id="h-saved">Saved result</h1>
+    <p id="saved-when"></p>
+    <div class="actions">
+      <button type="button" class="primary" id="saved-again">Check it again now</button>
+      <button type="button" class="quiet" id="saved-remove">Remove from history</button>
+      <p id="saved-busy" role="status"></p>
+    </div>
+  </div>
+  <div class="wrap compose" data-page="rules" hidden>
+    <h1 id="h-rules">Rules and sources</h1>
+    <p>How the app decides, and where it looks.</p>
+  </div>
+</div>
+<p id="live" class="sr" role="status"></p>
+<main class="wrap">
+  <div data-page="check">
+    <section id="setup" class="setup" hidden></section>
+    <section id="progress" hidden aria-label="Progress"></section>
+    <section id="result" hidden aria-label="Result"></section>
+    <section id="examples" hidden></section>
+  </div>
+  <div data-page="history" id="history" hidden></div>
+  <div data-page="saved" id="saved" hidden></div>
+  <div data-page="rules" id="rules" class="rules" hidden></div>
+</main>
+<dialog id="keys" aria-labelledby="keys-title">
+  <form id="keys-form" novalidate>
+    <h2 id="keys-title">Your keys</h2>
+    <p>Keys are saved in this browser only. Each one is sent only to the service it belongs to. All of them are free.</p>
+    <div class="field">
+      <label for="k-gemini">Gemini key (needed)</label>
+      <p id="h-gemini">Reads the sources and writes the verdict. The key from Statline works here too. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a Gemini key</a></p>
+      <input id="k-gemini" type="password" autocomplete="off" spellcheck="false" aria-describedby="h-gemini e-gemini">
+      <p id="e-gemini" class="error" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="k-tavily">Tavily key (recommended)</label>
+      <p id="h-tavily">Searches the web for recent news and official pages. Without a key it stops after a few checks. The free key covers about 500 checks a month, with no card. <a href="https://app.tavily.com/home" target="_blank" rel="noopener">Get a Tavily key</a></p>
+      <input id="k-tavily" type="password" autocomplete="off" spellcheck="false" aria-describedby="h-tavily e-tavily">
+      <p id="e-tavily" class="error" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="k-factcheck">Google Fact Check key (recommended)</label>
+      <p id="h-factcheck">Finds published fact-checks, including any from Snopes. If you leave it empty, the app tries your Gemini key. <a href="https://console.cloud.google.com/apis/library/factchecktools.googleapis.com" target="_blank" rel="noopener">Turn on Google Fact Check</a></p>
+      <input id="k-factcheck" type="password" autocomplete="off" spellcheck="false" aria-describedby="h-factcheck">
+    </div>
+    <div class="field">
+      <label for="k-openalex">OpenAlex key (optional)</label>
+      <p id="h-openalex">Allows more study searches each day. <a href="https://openalex.org/settings/api" target="_blank" rel="noopener">Get an OpenAlex key</a></p>
+      <input id="k-openalex" type="password" autocomplete="off" spellcheck="false" aria-describedby="h-openalex">
+    </div>
+    <p class="note">On Gemini’s free tier, Google may use what you type to improve its products. Search words from your claim also go to Tavily. Don’t check anything private.</p>
+    <div class="actions">
+      <button type="submit" class="primary" id="save-keys">Save keys</button>
+      <button type="button" class="quiet" id="close-keys">Close</button>
+      <button type="button" class="quiet" id="remove-keys">Remove all keys</button>
+    </div>
+  </form>
+</dialog>
+<noscript><p class="wrap">This page needs JavaScript to check claims.</p></noscript>
+<script>/*JS*/</script>
+</body>
+</html>
